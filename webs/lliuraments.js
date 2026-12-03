@@ -5,9 +5,7 @@ const STATUS_LABELS = {
 };
 
 export function getDeliveryStatus(data, studentId, practiceId) {
-  const delivery = data.deliveries.find(
-    (item) => item.studentId === studentId && item.practiceId === practiceId,
-  );
+  const delivery = data.deliveries.find((item) => isSameDelivery(item, studentId, practiceId));
   if (!delivery) {
     return { status: 'pending', date: null };
   }
@@ -120,6 +118,36 @@ export function removePractice(data, id) {
     practices: data.practices.filter((item) => item.id !== id),
     deliveries: data.deliveries.filter((item) => item.practiceId !== id),
   };
+}
+
+export function isValidDelivery(fields) {
+  return isValidId(fields.studentId) && isValidId(fields.practiceId) && isValidDate(fields.date);
+}
+
+function isSameDelivery(delivery, studentId, practiceId) {
+  return delivery.studentId === studentId && delivery.practiceId === practiceId;
+}
+
+export function hasDelivery(data, studentId, practiceId) {
+  return data.deliveries.some((delivery) => isSameDelivery(delivery, studentId, practiceId));
+}
+
+export function addDelivery(data, fields) {
+  const { studentId, practiceId, date } = fields;
+  const exists = data.students.some((student) => student.id === studentId)
+    && data.practices.some((practice) => practice.id === practiceId);
+  if (!exists) {
+    return null;
+  }
+  return { ...data, deliveries: [...data.deliveries, { studentId, practiceId, date }] };
+}
+
+export function removeDelivery(data, studentId, practiceId) {
+  if (!hasDelivery(data, studentId, practiceId)) {
+    return null;
+  }
+  const deliveries = data.deliveries.filter((delivery) => !isSameDelivery(delivery, studentId, practiceId));
+  return { ...data, deliveries };
 }
 
 export function formatDate(isoDate) {

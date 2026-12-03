@@ -124,6 +124,33 @@ describe('API', () => {
     await assertRejected('DELETE', '/api/practices', { id: 99 }, 404);
   });
 
+  test('submissions can be recorded and removed', async () => {
+    const delivery = { studentId: 4, practiceId: 1, date: '2026-12-01' };
+    const added = await assertSaved('POST', '/api/deliveries', { ...delivery });
+    assert.deepEqual(added.deliveries.at(-1), delivery);
+    const removed = await assertSaved('DELETE', '/api/deliveries/4/1', '');
+    assert.equal(removed.deliveries.some((item) => item.studentId === 4), false);
+  });
+
+  test('invalid and duplicate submissions respond 400', async () => {
+    const valid = { studentId: 4, practiceId: 1, date: '2026-12-01' };
+    for (const body of badBodies) {
+      await assertRejected('POST', '/api/deliveries', body, 400);
+    }
+    for (const fields of [{ studentId: 0 }, { practiceId: '1' }, { date: '2026-02-31' }, { studentId: 1 }]) {
+      await assertRejected('POST', '/api/deliveries', { ...valid, ...fields }, 400);
+    }
+    for (const path of ['/api/deliveries/0/1', '/api/deliveries/1/x', '/api/deliveries/1.5/1']) {
+      await assertRejected('DELETE', path, '', 400);
+    }
+  });
+
+  test('unknown students, practices and submissions respond 404', async () => {
+    await assertRejected('POST', '/api/deliveries', { studentId: 99, practiceId: 1, date: '2026-12-01' }, 404);
+    await assertRejected('POST', '/api/deliveries', { studentId: 1, practiceId: 99, date: '2026-12-01' }, 404);
+    await assertRejected('DELETE', '/api/deliveries/4/1', '', 404);
+  });
+
   test('GET /api/data responds with the content of the data file', async () => {
     const response = await fetch(`${baseUrl}/api/data`);
     assert.equal(response.status, 200);

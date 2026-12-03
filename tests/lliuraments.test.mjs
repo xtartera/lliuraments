@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
+  addDelivery,
   addPractice,
   addStudent,
   formatDate,
   getDeliveryStatus,
   getStatusLabel,
+  hasDelivery,
+  isValidDelivery,
   isValidPractice,
   isValidStudent,
   parseDate,
+  removeDelivery,
   removePractice,
   removeStudent,
   sortPracticesByDueDate,
@@ -149,6 +153,47 @@ describe('practice changes', () => {
     assert.deepEqual(updated.practices, [data.practices[1]]);
     assert.deepEqual(updated.deliveries, [data.deliveries[1]]);
     assert.equal(removePractice(data, 9), null);
+    assert.deepEqual(data, original);
+  });
+});
+
+test('isValidDelivery requires two ids and an existing date', () => {
+  const valid = { studentId: 1, practiceId: 2, date: '2026-03-05' };
+  assert.equal(isValidDelivery(valid), true);
+  for (const id of [undefined, 0, 1.5, '1']) {
+    assert.equal(isValidDelivery({ ...valid, studentId: id }), false);
+    assert.equal(isValidDelivery({ ...valid, practiceId: id }), false);
+  }
+  for (const date of [undefined, null, '05/03/2026', '2026-02-31']) {
+    assert.equal(isValidDelivery({ ...valid, date }), false);
+  }
+});
+
+describe('delivery changes', () => {
+  const data = {
+    practices: [{ id: 1, title: 'First', dueDate: '2026-01-10' }, { id: 2, title: 'Second', dueDate: '2026-02-10' }],
+    students: [{ id: 1, name: 'Student', group: 'A' }],
+    deliveries: [{ studentId: 1, practiceId: 1, date: '2026-01-09' }],
+  };
+  const original = structuredClone(data);
+  const fields = { studentId: 1, practiceId: 2, date: '2026-02-09' };
+
+  test('hasDelivery finds recorded submissions only', () => {
+    assert.equal(hasDelivery(data, 1, 1), true);
+    assert.equal(hasDelivery(data, 1, 2), false);
+  });
+
+  test('addDelivery adds the submission of an existing student and practice', () => {
+    assert.deepEqual(addDelivery(data, fields).deliveries, [...data.deliveries, fields]);
+    assert.equal(addDelivery(data, { ...fields, studentId: 9 }), null);
+    assert.equal(addDelivery(data, { ...fields, practiceId: 9 }), null);
+    assert.deepEqual(data, original);
+  });
+
+  test('removeDelivery removes only that submission', () => {
+    const two = addDelivery(data, fields);
+    assert.deepEqual(removeDelivery(two, 1, 1).deliveries, [fields]);
+    assert.equal(removeDelivery(data, 1, 2), null);
     assert.deepEqual(data, original);
   });
 });

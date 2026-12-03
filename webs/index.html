@@ -56,6 +56,29 @@
         <p class="form-message" role="alert"></p>
       </form>
     </section>
+    <section class="card" aria-labelledby="delivery-form-heading">
+      <h2 id="delivery-form-heading">Registra un lliurament</h2>
+      <form id="delivery-form">
+        <div class="field">
+          <label for="delivery-student">Alumne</label>
+          <select id="delivery-student" name="studentId">
+            <option value="">Tria un alumne</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="delivery-practice">Pràctica</label>
+          <select id="delivery-practice" name="practiceId">
+            <option value="">Tria una pràctica</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="delivery-date">Data de lliurament (DD/MM/AAAA)</label>
+          <input id="delivery-date" name="date" type="text" autocomplete="off">
+        </div>
+        <button type="submit" class="primary-button">Registra el lliurament</button>
+        <p class="form-message" role="alert"></p>
+      </form>
+    </section>
   </main>
   <footer>
     <p>Seguiment de lliuraments de pràctiques</p>

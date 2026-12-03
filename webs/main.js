@@ -2,6 +2,8 @@ import {
   formatDate,
   getDeliveryStatus,
   getStatusLabel,
+  hasDelivery,
+  isValidDelivery,
   isValidPractice,
   isValidStudent,
   parseDate,
@@ -15,6 +17,12 @@ const messages = document.querySelector('#messages');
 const tableContainer = document.querySelector('#table-container');
 const tableHead = tableContainer.querySelector('thead');
 const tableBody = tableContainer.querySelector('tbody');
+const deliveryForm = document.querySelector('#delivery-form');
+const deliveryMessage = deliveryForm.querySelector('.form-message');
+const studentList = deliveryForm.querySelector('#delivery-student');
+const practiceList = deliveryForm.querySelector('#delivery-practice');
+
+let currentData = null;
 
 function createElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -139,6 +147,51 @@ const practiceEditor = createEditor({
   toFields: (values) => ({ title: values.title, dueDate: parseDate(values.dueDate.trim()) }),
 });
 
+function resetDeliveryForm() {
+  deliveryForm.reset();
+  deliveryMessage.textContent = '';
+}
+
+async function undoDelivery(student, practice) {
+  if (!window.confirm(`Vols desfer el lliurament de ${student.name} a la pràctica ${practice.title}?`)) {
+    return;
+  }
+  if (await saveChange('DELETE', `/api/deliveries/${student.id}/${practice.id}`)) {
+    resetDeliveryForm();
+  } else {
+    showMessages([SAVE_ERROR]);
+  }
+}
+
+deliveryForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(deliveryForm));
+  const fields = {
+    studentId: Number(values.studentId),
+    practiceId: Number(values.practiceId),
+    date: parseDate(values.date.trim()),
+  };
+  if (!isValidDelivery(fields)) {
+    deliveryMessage.textContent = 'Cal triar un alumne i una pràctica i indicar una data vàlida (DD/MM/AAAA).';
+  } else if (currentData && hasDelivery(currentData, fields.studentId, fields.practiceId)) {
+    deliveryMessage.textContent = 'Aquest lliurament ja està registrat.';
+  } else {
+    deliveryMessage.textContent = '';
+    if (await saveChange('POST', '/api/deliveries', fields)) {
+      resetDeliveryForm();
+    } else {
+      deliveryMessage.textContent = SAVE_ERROR;
+    }
+  }
+});
+
+// Replaces the options after the placeholder, keeping the selected one if it still exists.
+function fillList(list, items, getText) {
+  const selected = list.value;
+  list.replaceChildren(list.options[0], ...items.map((item) => new Option(getText(item), item.id)));
+  list.value = items.some((item) => String(item.id) === selected) ? selected : '';
+}
+
 function createActions(onEdit, onDelete) {
   const actions = createElement('span', 'actions', '');
   actions.append(
@@ -188,7 +241,10 @@ function createStatusCell(data, student, practice) {
   const { status, date } = getDeliveryStatus(data, student.id, practice.id);
   const content = [createElement('span', `badge badge-${status}`, getStatusLabel(status))];
   if (date) {
-    content.push(createElement('span', 'delivery-date', formatDate(date)));
+    content.push(
+      createElement('span', 'delivery-date', formatDate(date)),
+      createButton('Desfés', 'action-button delete-button', () => undoDelivery(student, practice)),
+    );
   }
   return createDataCell(practice.title, ...content);
 }
@@ -215,7 +271,11 @@ function createStudentRow(data, student, practices) {
 }
 
 function render(data) {
+  currentData = data;
   const practices = sortPracticesByDueDate(data.practices);
+  const students = sortStudentsByName(data.students);
+  fillList(studentList, students, (student) => student.name);
+  fillList(practiceList, practices, (practice) => practice.title);
   const headerRow = document.createElement('tr');
   headerRow.append(
     createColumnHeader('Alumne'),
@@ -224,7 +284,7 @@ function render(data) {
   );
   tableHead.replaceChildren(headerRow);
   tableBody.replaceChildren(
-    ...sortStudentsByName(data.students).map((student) => createStudentRow(data, student, practices)),
+    ...students.map((student) => createStudentRow(data, student, practices)),
   );
   tableContainer.hidden = data.students.length === 0;
 

@@ -2,11 +2,15 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import {
+  addDelivery,
   addPractice,
   addStudent,
+  hasDelivery,
+  isValidDelivery,
   isValidId,
   isValidPractice,
   isValidStudent,
+  removeDelivery,
   removePractice,
   removeStudent,
   updatePractice,
@@ -17,6 +21,7 @@ const WEB_ROOT = `${import.meta.dirname}/webs`;
 const DATA_FILE = `${import.meta.dirname}/data/lliuraments.json`;
 const DEFAULT_PORT = 3000;
 const MAX_BODY_BYTES = 100_000;
+const DELIVERY_PATH = /^\/api\/deliveries\/([^/]*)\/([^/]*)$/;
 
 const CONTENT_TYPES = {
   html: 'text/html; charset=utf-8',
@@ -84,7 +89,31 @@ const WRITE_ROUTES = {
     requireValid(isValidId(body.id));
     return requireFound(removePractice(data, body.id));
   },
+  'POST /api/deliveries': (data, body) => {
+    requireValid(isValidDelivery(body) && !hasDelivery(data, body.studentId, body.practiceId));
+    return requireFound(addDelivery(data, body));
+  },
 };
+
+function toId(text) {
+  return /^\d+$/.test(text) ? Number(text) : null;
+}
+
+// Returns the change that a request asks for, or null if it is not a write route.
+async function findChange(request, path) {
+  const route = `${request.method} ${path}`;
+  if (Object.hasOwn(WRITE_ROUTES, route)) {
+    const body = parseObject(await readBody(request));
+    return (data) => WRITE_ROUTES[route](data, body);
+  }
+  const match = request.method === 'DELETE' && DELIVERY_PATH.exec(path);
+  if (match) {
+    const [studentId, practiceId] = match.slice(1).map(toId);
+    requireValid(isValidId(studentId) && isValidId(practiceId));
+    return (data) => requireFound(removeDelivery(data, studentId, practiceId));
+  }
+  return null;
+}
 
 // An oversized body is read to the end, so that the client can receive the error response.
 async function readBody(request) {
@@ -150,12 +179,13 @@ async function serveFile(response, path) {
 
 async function handleRequest(request, response, dataFile) {
   const path = decodePath(request.url);
-  const route = `${request.method} ${path}`;
   if (path === null) {
     sendError(response, 400, 'Invalid request path');
-  } else if (Object.hasOwn(WRITE_ROUTES, route)) {
-    const body = parseObject(await readBody(request));
-    sendJson(response, 200, changeData(dataFile, (data) => WRITE_ROUTES[route](data, body)));
+    return;
+  }
+  const change = await findChange(request, path);
+  if (change) {
+    sendJson(response, 200, changeData(dataFile, change));
   } else if (request.method !== 'GET') {
     sendError(response, 404, 'Not found');
   } else if (path === '/api/data') {
