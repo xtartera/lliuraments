@@ -154,6 +154,10 @@ form {
   max-width: 100%;
 }
 
+.filter-field {
+  margin-bottom: var(--space-medium);
+}
+
 input,
 select {
   width: 100%;

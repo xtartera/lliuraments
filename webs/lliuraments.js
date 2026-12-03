@@ -59,6 +59,16 @@ export function sortStudentsByName(students) {
   return students.toSorted((first, second) => first.name.localeCompare(second.name, 'ca'));
 }
 
+// Lower case and without accents, so that "julia" matches "Júlia".
+function toSearchText(text) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('ca');
+}
+
+export function filterStudentsByName(students, text) {
+  const wanted = toSearchText(text.trim());
+  return students.filter((student) => toSearchText(student.name).includes(wanted));
+}
+
 export function sortPracticesByDueDate(practices) {
   return practices.toSorted((first, second) => first.dueDate.localeCompare(second.dueDate));
 }

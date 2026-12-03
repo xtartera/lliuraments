@@ -1,4 +1,5 @@
 import {
+  filterStudentsByName,
   formatDate,
   getDaysLabel,
   getDaysRemaining,
@@ -28,6 +29,7 @@ const tableContainer = document.querySelector('#table-container');
 const tableHead = tableContainer.querySelector('thead');
 const tableBody = tableContainer.querySelector('tbody');
 const tableFoot = tableContainer.querySelector('tfoot');
+const nameFilter = document.querySelector('#name-filter');
 const deliveryForm = document.querySelector('#delivery-form');
 const deliveryMessage = deliveryForm.querySelector('.form-message');
 const studentList = deliveryForm.querySelector('#delivery-student');
@@ -318,21 +320,30 @@ function render(data) {
     ...SUMMARY_COLUMNS.map(({ label }) => createColumnHeader(label)),
   );
   tableHead.replaceChildren(headerRow);
+  const shownStudents = filterStudentsByName(students, nameFilter.value);
   tableBody.replaceChildren(
-    ...students.map((student) => createStudentRow(data, student, practices)),
+    ...shownStudents.map((student) => createStudentRow(data, student, practices)),
   );
   tableFoot.replaceChildren(...(practices.length > 0 ? [createPercentageRow(data, practices)] : []));
-  tableContainer.hidden = data.students.length === 0;
+  tableContainer.hidden = shownStudents.length === 0;
 
   const emptyMessages = [];
   if (data.students.length === 0) {
     emptyMessages.push('Encara no hi ha cap alumne.');
+  } else if (shownStudents.length === 0) {
+    emptyMessages.push('Cap alumne coincideix amb la cerca.');
   }
   if (data.practices.length === 0) {
     emptyMessages.push('Encara no hi ha cap pràctica.');
   }
   showMessages(emptyMessages);
 }
+
+nameFilter.addEventListener('input', () => {
+  if (currentData) {
+    render(currentData);
+  }
+});
 
 async function loadData() {
   try {

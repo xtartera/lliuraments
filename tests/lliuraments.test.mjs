@@ -4,6 +4,7 @@ import {
   addDelivery,
   addPractice,
   addStudent,
+  filterStudentsByName,
   formatDate,
   getDaysLabel,
   getDaysRemaining,
@@ -255,4 +256,29 @@ test('getDaysLabel describes the days remaining', () => {
   assert.equal(getDaysLabel(1), 'Queda 1 dia');
   assert.equal(getDaysLabel(0), 'Venç avui');
   assert.equal(getDaysLabel(-1), 'Termini vençut');
+});
+
+describe('filterStudentsByName', () => {
+  const students = [{ name: 'Júlia Ferrer' }, { name: 'Aina Soler' }, { name: 'Marc Vidal' }];
+  const original = structuredClone(students);
+  const names = (text) => filterStudentsByName(students, text).map((student) => student.name);
+
+  test('returns all the students for empty or blank text', () => {
+    assert.deepEqual(filterStudentsByName(students, ''), students);
+    assert.deepEqual(filterStudentsByName(students, '   '), students);
+    assert.notEqual(filterStudentsByName(students, ''), students);
+  });
+
+  test('matches part of the name, ignoring case, accents and surrounding spaces', () => {
+    assert.deepEqual(names('ol'), ['Aina Soler']);
+    assert.deepEqual(names('MARC'), ['Marc Vidal']);
+    assert.deepEqual(names('julia'), ['Júlia Ferrer']);
+    assert.deepEqual(names('  vidal '), ['Marc Vidal']);
+    assert.deepEqual(names('er'), ['Júlia Ferrer', 'Aina Soler']);
+  });
+
+  test('returns nothing without a match and does not modify the input', () => {
+    assert.deepEqual(names('xyz'), []);
+    assert.deepEqual(students, original);
+  });
 });
