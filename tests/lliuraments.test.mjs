@@ -7,6 +7,7 @@ import {
   formatDate,
   getDeliveryStatus,
   getStatusLabel,
+  getStudentSummary,
   hasDelivery,
   isValidDelivery,
   isValidPractice,
@@ -195,5 +196,24 @@ describe('delivery changes', () => {
     assert.deepEqual(removeDelivery(two, 1, 1).deliveries, [fields]);
     assert.equal(removeDelivery(data, 1, 2), null);
     assert.deepEqual(data, original);
+  });
+});
+
+describe('getStudentSummary', () => {
+  const data = {
+    practices: [1, 2, 3].map((id) => ({ id, title: 'Practice', dueDate: '2026-01-10' })),
+    students: [{ id: 1, name: 'First', group: 'A' }, { id: 2, name: 'Second', group: 'A' }],
+    deliveries: [{ studentId: 1, practiceId: 1, date: '2026-01-09' }, { studentId: 1, practiceId: 2, date: '2026-01-11' }],
+  };
+  const original = structuredClone(data);
+
+  test('counts submitted, late and pending practices', () => {
+    assert.deepEqual(getStudentSummary(data, 1), { submitted: 2, late: 1, pending: 1 });
+    assert.deepEqual(getStudentSummary(data, 2), { submitted: 0, late: 0, pending: 3 });
+    assert.deepEqual(data, original);
+  });
+
+  test('is all zeros without practices', () => {
+    assert.deepEqual(getStudentSummary({ ...data, practices: [] }, 1), { submitted: 0, late: 0, pending: 0 });
   });
 });

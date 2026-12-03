@@ -2,6 +2,7 @@ import {
   formatDate,
   getDeliveryStatus,
   getStatusLabel,
+  getStudentSummary,
   hasDelivery,
   isValidDelivery,
   isValidPractice,
@@ -12,6 +13,11 @@ import {
 } from './lliuraments.js';
 
 const SAVE_ERROR = "No s'han pogut desar els canvis.";
+const SUMMARY_COLUMNS = [
+  { label: 'Lliurats', key: 'submitted' },
+  { label: 'Tard', key: 'late' },
+  { label: 'Pendents', key: 'pending' },
+];
 
 const messages = document.querySelector('#messages');
 const tableContainer = document.querySelector('#table-container');
@@ -262,10 +268,12 @@ function createStudentRow(data, student, practices) {
     ),
   );
   name.append(content);
+  const summary = getStudentSummary(data, student.id);
   row.append(
     name,
     createDataCell('Grup', student.group),
     ...practices.map((practice) => createStatusCell(data, student, practice)),
+    ...SUMMARY_COLUMNS.map(({ label, key }) => createDataCell(label, String(summary[key]))),
   );
   return row;
 }
@@ -281,6 +289,7 @@ function render(data) {
     createColumnHeader('Alumne'),
     createGroupHeader(),
     ...practices.map(createPracticeHeader),
+    ...SUMMARY_COLUMNS.map(({ label }) => createColumnHeader(label)),
   );
   tableHead.replaceChildren(headerRow);
   tableBody.replaceChildren(

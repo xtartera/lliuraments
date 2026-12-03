@@ -15,6 +15,13 @@ export function getDeliveryStatus(data, studentId, practiceId) {
   return { status, date: delivery.date };
 }
 
+export function getStudentSummary(data, studentId) {
+  const statuses = data.practices.map((practice) => getDeliveryStatus(data, studentId, practice.id).status);
+  const pending = statuses.filter((status) => status === 'pending').length;
+  const late = statuses.filter((status) => status === 'late').length;
+  return { submitted: statuses.length - pending, late, pending };
+}
+
 export function getStatusLabel(status) {
   return STATUS_LABELS[status];
 }

@@ -81,5 +81,5 @@ IDs are positive integers; dates use `YYYY-MM-DD`. A submission dated on or befo
 - 2:[done] T02 · Manage students — tasks/T02-manage-students.md
 - 3:[done] T03 · Manage practices — tasks/T03-manage-practices.md
 - 4:[done] T04 · Record and undo submissions — tasks/T04-record-submissions.md
-- 5:[ready] T05 · Student summary — tasks/T05-student-summary.md
+- 5:[done] T05 · Student summary — tasks/T05-student-summary.md
 - 6:[ready] T06 · Practice summary — tasks/T06-practice-summary.md
