@@ -68,7 +68,7 @@ Always write harness files under `.agents/`. `.opencode` is only a link to that 
 |---|---|
 | `server.js` | The server: static files from `webs/` and a JSON API under `/api`. It uses only Node modules. |
 | `webs/` | The website: `index.html`, `styles.css`, `main.js` (DOM code) and `lliuraments.js` (pure logic, shared by page and server). |
-| `data/lliuraments.json` | The application data. |
+| `data/lliuraments.json` | The application data. The command-line tool reads it too. |
 | `tests/` | The tests: `lliuraments.test.mjs` (logic) and `api.test.mjs` (API). |
 | `tasks/` | The task files. |
 | `.agents/` | The harness: `agents/`, `commands/` and `skills/`. |
@@ -76,8 +76,29 @@ Always write harness files under `.agents/`. `.opencode` is only a link to that 
 | `AGENTS.md` | This guide. |
 | `opencode.json` | The OpenCode configuration. |
 | `package.json` | Declares ES modules (`"type": "module"`) and the `test` and `start` scripts. |
+| `README.md` | The introduction to the project, in Catalan. |
+| `cli/` | The command-line tool, a program apart from the web application. |
 
 There are no dependencies and no build step. The application starts with `npm start` and opens at `http://localhost:3000`.
+
+## Command-line tool
+
+`cli/` answers questions about students and their deliveries with a language model and function calling. It requires Node.js 20 or later, uses ES modules, has no dependencies and no web server, and has its own `package.json`.
+
+| Path | Content |
+|---|---|
+| `cli/src/app.js` | Loads the settings, takes the question from the command line and runs the function calling loop, with at most 5 model calls. |
+| `cli/src/llm.js` | `callModel(messages)`: sends the request to the model. |
+| `cli/src/tools.js` | The local functions (`get_student_by_name`, `get_student_summary`, `get_pending_practices`), `TOOLS` and `TOOL_DEFINITIONS`. They read `data/lliuraments.json` on every call, never write to it and return `{ error }` instead of throwing. |
+| `cli/settings.env` | The settings, including the API key. Ignored by git: never commit it. |
+| `cli/settings.env.example` | The same variables, with an empty API key. |
+| `cli/README.md` | How to configure and run the tool, in Catalan. |
+
+It runs from `cli/` with `npm start -- "question"`. Unlike the web application, it ends by itself. Each run calls the external service set in `OPENAI_BASE_URL`, which receives the question and the results of the functions, including student data.
+
+In `get_student_summary`, `delivered` counts only the practices delivered on time, whereas the "Lliurats" column of the website also includes the late ones.
+
+The root `npm test` has no tests for `cli/`.
 
 ## Validation
 
@@ -92,5 +113,5 @@ There are no dependencies and no build step. The application starts with `npm st
 ## Language
 
 - The whole harness (agents, commands, skills and this `AGENTS.md`), the code, comments, file and function names, JSON keys, `PLAN.md`, the tasks and the commit messages are **always written in English**, even when the user writes in Catalan.
-- Only the text that the user sees on the website and `README.md` are in Catalan.
+- Only the text that the user sees on the website and the `README.md` files (at the root and in `cli/`) are in Catalan. The logs of the command-line tool are in English, and the model answers in the language of the question.
 - Replies to the user are in the user's language.
