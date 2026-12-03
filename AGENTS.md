@@ -60,7 +60,7 @@ Defined in `.agents/skills/`.
 
 Always write harness files under `.agents/`. `.opencode` is only a link to that folder: never write through it and never commit it. It is listed in `.gitignore`, so it has to be created again after cloning the repository.
 
-`opencode.json`, at the repository root, sets `build` as the default agent and makes `git push` ask for permission. The `/next-task` and `/run-tasks` commands run with the `orchestrator` agent.
+`opencode.json`, at the repository root, sets `build` as the default agent, makes `git push` ask for permission and registers the `task-contract` MCP server. The `/next-task` and `/run-tasks` commands run with the `orchestrator` agent.
 
 ## Project structure
 
@@ -71,15 +71,25 @@ Always write harness files under `.agents/`. `.opencode` is only a link to that 
 | `data/lliuraments.json` | The application data. The command-line tool reads it too. |
 | `tests/` | The tests: `lliuraments.test.mjs` (logic) and `api.test.mjs` (API). |
 | `tasks/` | The task files. |
-| `.agents/` | The harness: `agents/`, `commands/` and `skills/`. |
+| `.agents/` | The harness: `agents/`, `commands/`, `skills/` and `mcp/`. |
 | `PLAN.md` | The implementation plan and the `## Tasks` section. |
 | `AGENTS.md` | This guide. |
 | `opencode.json` | The OpenCode configuration. |
 | `package.json` | Declares ES modules (`"type": "module"`) and the `test` and `start` scripts. |
 | `README.md` | The introduction to the project, in Catalan. |
 | `cli/` | The command-line tool, a program apart from the web application. |
+| `docs/captures/` | Screenshots of the application. |
 
-There are no dependencies and no build step. The application starts with `npm start` and opens at `http://localhost:3000`.
+The web application has no dependencies and no build step. It starts with `npm start` and opens at `http://localhost:3000`.
+
+## MCP server
+
+`.agents/mcp/task-contract/` is a local MCP server over stdio, with its own `package.json`. Its only dependencies are `@modelcontextprotocol/sdk` and `zod`.
+
+- Its only tool, `submit_task_report`, takes `taskId` (non-empty string), `status` (`"done"`, `"failed"` or `"blocked"`), `changedFiles` and `verification` (arrays of strings) and, optionally, `notes` (string).
+- A valid report is appended as a JSON line to `reports.jsonl`, in the folder of `server.js`. An invalid one returns an error that names the failing fields and writes nothing. `reports.jsonl` is ignored by git.
+- Install it with `npm --prefix .agents/mcp/task-contract install` and test it with `npm --prefix .agents/mcp/task-contract test`. The root `npm test` does not run its tests.
+- The headers of `orchestrator`, `programmer` and `reviewer` do not allow this tool, and the task workflow does not use it.
 
 ## Command-line tool
 
@@ -113,5 +123,5 @@ The root `npm test` has no tests for `cli/`.
 ## Language
 
 - The whole harness (agents, commands, skills and this `AGENTS.md`), the code, comments, file and function names, JSON keys, `PLAN.md`, the tasks and the commit messages are **always written in English**, even when the user writes in Catalan.
-- Only the text that the user sees on the website and the `README.md` files (at the root and in `cli/`) are in Catalan. The logs of the command-line tool are in English, and the model answers in the language of the question.
+- Only the text that the user sees on the website and the `README.md` files at the root and in `cli/` are in Catalan. The `README.md` of the MCP server is in English. The logs of the command-line tool are in English, and the model answers in the language of the question.
 - Replies to the user are in the user's language.
