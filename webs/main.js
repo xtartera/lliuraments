@@ -2,7 +2,9 @@ import {
   formatDate,
   getDeliveryStatus,
   getStatusLabel,
+  isValidPractice,
   isValidStudent,
+  parseDate,
   sortPracticesByDueDate,
   sortStudentsByName,
 } from './lliuraments.js';
@@ -50,7 +52,7 @@ async function saveChange(method, path, body) {
 }
 
 // A form at the end of the page that adds an item or, after "Edita", changes an existing one.
-function createEditor({ form, path, texts, isValid }) {
+function createEditor({ form, path, texts, isValid, toFields = (values) => values }) {
   const section = form.closest('section');
   const heading = section.querySelector('h2');
   const submitButton = form.querySelector('[type="submit"]');
@@ -92,7 +94,7 @@ function createEditor({ form, path, texts, isValid }) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(form));
+    const fields = toFields(Object.fromEntries(new FormData(form)));
     if (!isValid(fields)) {
       message.textContent = texts.invalid;
       return;
@@ -124,6 +126,19 @@ const studentEditor = createEditor({
   isValid: isValidStudent,
 });
 
+const practiceEditor = createEditor({
+  form: document.querySelector('#practice-form'),
+  path: '/api/practices',
+  texts: {
+    addHeading: 'Afegeix una pràctica',
+    editHeading: 'Edita la pràctica',
+    addButton: 'Afegeix la pràctica',
+    invalid: 'Cal indicar un títol i una data límit vàlida (DD/MM/AAAA).',
+  },
+  isValid: isValidPractice,
+  toFields: (values) => ({ title: values.title, dueDate: parseDate(values.dueDate.trim()) }),
+});
+
 function createActions(onEdit, onDelete) {
   const actions = createElement('span', 'actions', '');
   actions.append(
@@ -139,13 +154,24 @@ function createColumnHeader(text) {
   return header;
 }
 
+function createGroupHeader() {
+  const header = createColumnHeader('Grup');
+  header.className = 'group-column';
+  return header;
+}
+
 function createPracticeHeader(practice) {
   const header = createColumnHeader('');
   header.className = 'practice-header';
-  header.append(
-    createElement('span', 'practice-title', practice.title),
+  const details = createElement('span', 'practice-details', '');
+  details.append(
     createElement('span', 'practice-date', formatDate(practice.dueDate)),
+    createActions(
+      () => practiceEditor.edit(practice.id, { title: practice.title, dueDate: formatDate(practice.dueDate) }),
+      () => practiceEditor.remove(practice.id, `Vols esborrar la pràctica ${practice.title} i els seus lliuraments?`),
+    ),
   );
+  header.append(createElement('span', 'practice-title', practice.title), details);
   return header;
 }
 
@@ -193,7 +219,7 @@ function render(data) {
   const headerRow = document.createElement('tr');
   headerRow.append(
     createColumnHeader('Alumne'),
-    createColumnHeader('Grup'),
+    createGroupHeader(),
     ...practices.map(createPracticeHeader),
   );
   tableHead.replaceChildren(headerRow);

@@ -188,6 +188,11 @@ input {
   position: absolute;
 }
 
+/* Takes the spare width, so the other columns stay within their maximum. */
+.group-column {
+  width: 100%;
+}
+
 .practice-header {
   max-width: 200px;
   white-space: normal;
@@ -203,11 +208,21 @@ input {
   line-clamp: 2;
 }
 
-.practice-date {
-  display: block;
+.practice-details {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tiny);
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: normal;
+}
+
+.practice-details .actions {
+  gap: 0;
+}
+
+.practice-details .action-button {
+  font-size: inherit;
 }
 
 .cell-content {
@@ -274,6 +289,15 @@ input {
   .practice-title {
     display: block;
     max-width: none;
+  }
+
+  .practice-details {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .practice-details .actions {
+    gap: var(--space-small);
   }
 
   tbody tr {

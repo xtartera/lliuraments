@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
+  addPractice,
   addStudent,
   formatDate,
   getDeliveryStatus,
   getStatusLabel,
+  isValidPractice,
   isValidStudent,
+  parseDate,
+  removePractice,
   removeStudent,
   sortPracticesByDueDate,
   sortStudentsByName,
+  updatePractice,
   updateStudent,
 } from '../webs/lliuraments.js';
 
@@ -95,6 +100,55 @@ describe('student changes', () => {
     assert.deepEqual(updated.students, [data.students[1]]);
     assert.deepEqual(updated.deliveries, [data.deliveries[1]]);
     assert.equal(removeStudent(data, 9), null);
+    assert.deepEqual(data, original);
+  });
+});
+
+test('parseDate accepts only existing dates as DD/MM/YYYY', () => {
+  assert.equal(parseDate('05/03/2026'), '2026-03-05');
+  for (const text of ['2026-03-05', '5/3/2026', '31/02/2026', '01/13/2026', '']) {
+    assert.equal(parseDate(text), null, text);
+  }
+});
+
+test('isValidPractice requires a title and an existing due date', () => {
+  assert.equal(isValidPractice({ title: 'Title', dueDate: '2026-03-05' }), true);
+  for (const title of [undefined, '  ', 5]) {
+    assert.equal(isValidPractice({ title, dueDate: '2026-03-05' }), false);
+  }
+  for (const dueDate of [undefined, null, '05/03/2026', '2026-02-31', '2026-13-01']) {
+    assert.equal(isValidPractice({ title: 'Title', dueDate }), false);
+  }
+});
+
+describe('practice changes', () => {
+  const data = {
+    practices: [{ id: 1, title: 'First', dueDate: '2026-01-10' }, { id: 3, title: 'Second', dueDate: '2026-02-10' }],
+    students: [{ id: 1, name: 'Student', group: 'A' }],
+    deliveries: [{ studentId: 1, practiceId: 1, date: '2026-01-09' }, { studentId: 1, practiceId: 3, date: '2026-02-09' }],
+  };
+  const original = structuredClone(data);
+  const fields = { title: ' New ', dueDate: '2026-03-01' };
+
+  test('addPractice uses the next id and trims the title', () => {
+    assert.deepEqual(addPractice(data, fields).practices.at(-1), { id: 4, title: 'New', dueDate: '2026-03-01' });
+    assert.equal(addPractice({ ...data, practices: [] }, fields).practices[0].id, 1);
+    assert.deepEqual(data, original);
+  });
+
+  test('updatePractice changes an existing practice, and with it the status', () => {
+    const updated = updatePractice(data, { id: 1, title: ' First ', dueDate: '2026-01-01' });
+    assert.deepEqual(updated.practices[0], { id: 1, title: 'First', dueDate: '2026-01-01' });
+    assert.equal(getDeliveryStatus(updated, 1, 1).status, 'late');
+    assert.equal(updatePractice(data, { id: 9, ...fields }), null);
+    assert.deepEqual(data, original);
+  });
+
+  test('removePractice removes the practice and its deliveries', () => {
+    const updated = removePractice(data, 1);
+    assert.deepEqual(updated.practices, [data.practices[1]]);
+    assert.deepEqual(updated.deliveries, [data.deliveries[1]]);
+    assert.equal(removePractice(data, 9), null);
     assert.deepEqual(data, original);
   });
 });

@@ -93,6 +93,37 @@ describe('API', () => {
     await assertRejected('DELETE', '/api/students', { id: 99 }, 404);
   });
 
+  test('POST, PUT and DELETE /api/practices save and respond with the data', async () => {
+    const added = await assertSaved('POST', '/api/practices', { title: ' New ', dueDate: '2026-12-30' });
+    assert.deepEqual(added.practices.at(-1), { id: 4, title: 'New', dueDate: '2026-12-30' });
+    const changed = await assertSaved('PUT', '/api/practices', { id: 4, title: 'Changed', dueDate: '2027-01-15' });
+    assert.deepEqual(changed.practices.at(-1), { id: 4, title: 'Changed', dueDate: '2027-01-15' });
+    const removed = await assertSaved('DELETE', '/api/practices', { id: 1 });
+    assert.equal(removed.practices.some((practice) => practice.id === 1), false);
+    assert.equal(removed.deliveries.some((delivery) => delivery.practiceId === 1), false);
+  });
+
+  test('invalid practice requests respond 400', async () => {
+    const valid = { title: 'Title', dueDate: '2026-12-30' };
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      for (const body of badBodies) {
+        await assertRejected(method, '/api/practices', body, 400);
+      }
+    }
+    await assertRejected('POST', '/api/practices', { ...valid, title: ' ' }, 400);
+    await assertRejected('POST', '/api/practices', { title: 'Title' }, 400);
+    await assertRejected('PUT', '/api/practices', { id: 1, ...valid, dueDate: '2026-02-31' }, 400);
+    for (const id of [undefined, 0, 1.5, '1']) {
+      await assertRejected('PUT', '/api/practices', { id, ...valid }, 400);
+      await assertRejected('DELETE', '/api/practices', { id }, 400);
+    }
+  });
+
+  test('unknown practices respond 404', async () => {
+    await assertRejected('PUT', '/api/practices', { id: 99, title: 'Title', dueDate: '2026-12-30' }, 404);
+    await assertRejected('DELETE', '/api/practices', { id: 99 }, 404);
+  });
+
   test('GET /api/data responds with the content of the data file', async () => {
     const response = await fetch(`${baseUrl}/api/data`);
     assert.equal(response.status, 200);

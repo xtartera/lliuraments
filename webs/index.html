@@ -40,6 +40,22 @@
         <p class="form-message" role="alert"></p>
       </form>
     </section>
+    <section class="card" aria-labelledby="practice-form-heading">
+      <h2 id="practice-form-heading">Afegeix una pràctica</h2>
+      <form id="practice-form">
+        <div class="field">
+          <label for="practice-title">Títol</label>
+          <input id="practice-title" name="title" type="text" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="practice-due-date">Data límit (DD/MM/AAAA)</label>
+          <input id="practice-due-date" name="dueDate" type="text" autocomplete="off">
+        </div>
+        <button type="submit" class="primary-button">Afegeix la pràctica</button>
+        <button type="button" class="secondary-button" data-cancel hidden>Cancel·la</button>
+        <p class="form-message" role="alert"></p>
+      </form>
+    </section>
   </main>
   <footer>
     <p>Seguiment de lliuraments de pràctiques</p>

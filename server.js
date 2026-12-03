@@ -1,7 +1,17 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
-import { addStudent, isValidId, isValidStudent, removeStudent, updateStudent } from './webs/lliuraments.js';
+import {
+  addPractice,
+  addStudent,
+  isValidId,
+  isValidPractice,
+  isValidStudent,
+  removePractice,
+  removeStudent,
+  updatePractice,
+  updateStudent,
+} from './webs/lliuraments.js';
 
 const WEB_ROOT = `${import.meta.dirname}/webs`;
 const DATA_FILE = `${import.meta.dirname}/data/lliuraments.json`;
@@ -61,6 +71,18 @@ const WRITE_ROUTES = {
   'DELETE /api/students': (data, body) => {
     requireValid(isValidId(body.id));
     return requireFound(removeStudent(data, body.id));
+  },
+  'POST /api/practices': (data, body) => {
+    requireValid(isValidPractice(body));
+    return addPractice(data, body);
+  },
+  'PUT /api/practices': (data, body) => {
+    requireValid(isValidId(body.id) && isValidPractice(body));
+    return requireFound(updatePractice(data, body));
+  },
+  'DELETE /api/practices': (data, body) => {
+    requireValid(isValidId(body.id));
+    return requireFound(removePractice(data, body.id));
   },
 };
 

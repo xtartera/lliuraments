@@ -72,6 +72,56 @@ export function removeStudent(data, id) {
   };
 }
 
+export function isValidDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  // A day that does not exist is either invalid or rolls over to another one.
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+export function parseDate(text) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+  if (!match) {
+    return null;
+  }
+  const [, day, month, year] = match;
+  const isoDate = `${year}-${month}-${day}`;
+  return isValidDate(isoDate) ? isoDate : null;
+}
+
+export function isValidPractice(fields) {
+  return isFilledText(fields.title) && isValidDate(fields.dueDate);
+}
+
+function toPractice(id, fields) {
+  return { id, title: fields.title.trim(), dueDate: fields.dueDate };
+}
+
+export function addPractice(data, fields) {
+  return { ...data, practices: [...data.practices, toPractice(nextId(data.practices), fields)] };
+}
+
+export function updatePractice(data, practice) {
+  if (!data.practices.some((item) => item.id === practice.id)) {
+    return null;
+  }
+  const practices = data.practices.map((item) => (item.id === practice.id ? toPractice(item.id, practice) : item));
+  return { ...data, practices };
+}
+
+export function removePractice(data, id) {
+  if (!data.practices.some((item) => item.id === id)) {
+    return null;
+  }
+  return {
+    ...data,
+    practices: data.practices.filter((item) => item.id !== id),
+    deliveries: data.deliveries.filter((item) => item.practiceId !== id),
+  };
+}
+
 export function formatDate(isoDate) {
   const [year, month, day] = isoDate.split('-');
   return `${day}/${month}/${year}`;
