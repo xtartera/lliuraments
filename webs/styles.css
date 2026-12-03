@@ -89,6 +89,7 @@ td {
 }
 
 tbody th,
+tfoot th,
 td {
   white-space: nowrap;
 }
@@ -198,6 +199,7 @@ select {
 
 .practice-header {
   max-width: 200px;
+  padding-inline: var(--space-tiny);
   white-space: normal;
 }
 
@@ -216,8 +218,9 @@ select {
   align-items: center;
   gap: var(--space-tiny);
   color: var(--color-muted);
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   font-weight: normal;
+  white-space: nowrap;
 }
 
 .practice-details .actions {
@@ -225,7 +228,12 @@ select {
 }
 
 .practice-details .action-button {
+  padding-inline: 0;
   font-size: inherit;
+}
+
+.practice-details .delete-button {
+  margin-left: var(--space-tiny);
 }
 
 .cell-content {
@@ -271,6 +279,8 @@ select {
   thead tr,
   tbody,
   tbody tr,
+  tfoot,
+  tfoot tr,
   th,
   td {
     display: block;
@@ -303,18 +313,21 @@ select {
     gap: var(--space-small);
   }
 
-  tbody tr {
+  tbody tr,
+  tfoot tr {
     margin-top: var(--space-medium);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
   }
 
   tbody th,
+  tfoot th,
   td {
     white-space: normal;
   }
 
-  tbody th {
+  tbody th,
+  tfoot th {
     width: 100%;
   }
 
@@ -343,6 +356,10 @@ select {
 
   td:last-child {
     border-bottom: 0;
+  }
+
+  td:empty {
+    display: none;
   }
 
   .cell-content {

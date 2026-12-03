@@ -5,9 +5,12 @@ import {
   addPractice,
   addStudent,
   formatDate,
+  getDaysLabel,
+  getDaysRemaining,
   getDeliveryStatus,
   getStatusLabel,
   getStudentSummary,
+  getSubmissionPercentage,
   hasDelivery,
   isValidDelivery,
   isValidPractice,
@@ -18,6 +21,7 @@ import {
   removeStudent,
   sortPracticesByDueDate,
   sortStudentsByName,
+  toIsoDate,
   updatePractice,
   updateStudent,
 } from '../webs/lliuraments.js';
@@ -216,4 +220,39 @@ describe('getStudentSummary', () => {
   test('is all zeros without practices', () => {
     assert.deepEqual(getStudentSummary({ ...data, practices: [] }, 1), { submitted: 0, late: 0, pending: 0 });
   });
+});
+
+test('getSubmissionPercentage rounds the share of students who submitted', () => {
+  const students = [1, 2, 3].map((id) => ({ id, name: 'Student', group: 'A' }));
+  const data = {
+    practices: [{ id: 1, title: 'Practice', dueDate: '2026-01-10' }],
+    students,
+    deliveries: [],
+  };
+  const deliveries = students.map((student) => ({ studentId: student.id, practiceId: 1, date: '2026-02-01' }));
+  assert.equal(getSubmissionPercentage(data, 1), 0);
+  assert.equal(getSubmissionPercentage({ ...data, deliveries: deliveries.slice(0, 1) }, 1), 33);
+  assert.equal(getSubmissionPercentage({ ...data, deliveries: deliveries.slice(0, 2) }, 1), 67);
+  assert.equal(getSubmissionPercentage({ ...data, deliveries }, 1), 100);
+  assert.equal(getSubmissionPercentage({ ...data, students: [] }, 1), 0);
+});
+
+test('toIsoDate returns the local calendar day', () => {
+  assert.equal(toIsoDate(new Date(2026, 2, 5, 23, 30)), '2026-03-05');
+});
+
+test('getDaysRemaining counts calendar days', () => {
+  assert.equal(getDaysRemaining('2026-12-10', '2026-12-03'), 7);
+  assert.equal(getDaysRemaining('2026-12-10', '2026-12-10'), 0);
+  assert.equal(getDaysRemaining('2026-12-10', '2026-12-12'), -2);
+  assert.equal(getDaysRemaining('2026-03-02', '2026-02-27'), 3);
+  assert.equal(getDaysRemaining('2027-01-02', '2026-12-30'), 3);
+  assert.equal(getDaysRemaining('2026-03-30', '2026-03-28'), 2);
+});
+
+test('getDaysLabel describes the days remaining', () => {
+  assert.equal(getDaysLabel(7), 'Queden 7 dies');
+  assert.equal(getDaysLabel(1), 'Queda 1 dia');
+  assert.equal(getDaysLabel(0), 'Venç avui');
+  assert.equal(getDaysLabel(-1), 'Termini vençut');
 });

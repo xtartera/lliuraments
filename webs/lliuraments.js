@@ -22,6 +22,35 @@ export function getStudentSummary(data, studentId) {
   return { submitted: statuses.length - pending, late, pending };
 }
 
+export function getSubmissionPercentage(data, practiceId) {
+  if (data.students.length === 0) {
+    return 0;
+  }
+  const submitted = data.students.filter((student) => hasDelivery(data, student.id, practiceId)).length;
+  return Math.round((submitted / data.students.length) * 100);
+}
+
+export function toIsoDate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function getDaysRemaining(dueDate, today) {
+  // Both days are read as UTC midnight, so daylight saving time does not affect the difference.
+  return (Date.parse(dueDate) - Date.parse(today)) / 86_400_000;
+}
+
+export function getDaysLabel(days) {
+  if (days > 1) {
+    return `Queden ${days} dies`;
+  }
+  if (days === 1) {
+    return 'Queda 1 dia';
+  }
+  return days === 0 ? 'Venç avui' : 'Termini vençut';
+}
+
 export function getStatusLabel(status) {
   return STATUS_LABELS[status];
 }

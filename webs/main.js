@@ -1,8 +1,11 @@
 import {
   formatDate,
+  getDaysLabel,
+  getDaysRemaining,
   getDeliveryStatus,
   getStatusLabel,
   getStudentSummary,
+  getSubmissionPercentage,
   hasDelivery,
   isValidDelivery,
   isValidPractice,
@@ -10,6 +13,7 @@ import {
   parseDate,
   sortPracticesByDueDate,
   sortStudentsByName,
+  toIsoDate,
 } from './lliuraments.js';
 
 const SAVE_ERROR = "No s'han pogut desar els canvis.";
@@ -23,6 +27,7 @@ const messages = document.querySelector('#messages');
 const tableContainer = document.querySelector('#table-container');
 const tableHead = tableContainer.querySelector('thead');
 const tableBody = tableContainer.querySelector('tbody');
+const tableFoot = tableContainer.querySelector('tfoot');
 const deliveryForm = document.querySelector('#delivery-form');
 const deliveryMessage = deliveryForm.querySelector('.form-message');
 const studentList = deliveryForm.querySelector('#delivery-student');
@@ -219,12 +224,13 @@ function createGroupHeader() {
   return header;
 }
 
-function createPracticeHeader(practice) {
+function createPracticeHeader(practice, today) {
   const header = createColumnHeader('');
   header.className = 'practice-header';
   const details = createElement('span', 'practice-details', '');
   details.append(
     createElement('span', 'practice-date', formatDate(practice.dueDate)),
+    createElement('span', 'practice-days', getDaysLabel(getDaysRemaining(practice.dueDate, today))),
     createActions(
       () => practiceEditor.edit(practice.id, { title: practice.title, dueDate: formatDate(practice.dueDate) }),
       () => practiceEditor.remove(practice.id, `Vols esborrar la pràctica ${practice.title} i els seus lliuraments?`),
@@ -278,23 +284,44 @@ function createStudentRow(data, student, practices) {
   return row;
 }
 
+function createEmptyCell(label) {
+  const cell = document.createElement('td');
+  cell.dataset.label = label;
+  return cell;
+}
+
+function createPercentageRow(data, practices) {
+  const row = document.createElement('tr');
+  const header = createElement('th', '', 'Percentatge lliurat');
+  header.scope = 'row';
+  row.append(
+    header,
+    createEmptyCell('Grup'),
+    ...practices.map((practice) => createDataCell(practice.title, `${getSubmissionPercentage(data, practice.id)} %`)),
+    ...SUMMARY_COLUMNS.map(({ label }) => createEmptyCell(label)),
+  );
+  return row;
+}
+
 function render(data) {
   currentData = data;
   const practices = sortPracticesByDueDate(data.practices);
   const students = sortStudentsByName(data.students);
+  const today = toIsoDate(new Date());
   fillList(studentList, students, (student) => student.name);
   fillList(practiceList, practices, (practice) => practice.title);
   const headerRow = document.createElement('tr');
   headerRow.append(
     createColumnHeader('Alumne'),
     createGroupHeader(),
-    ...practices.map(createPracticeHeader),
+    ...practices.map((practice) => createPracticeHeader(practice, today)),
     ...SUMMARY_COLUMNS.map(({ label }) => createColumnHeader(label)),
   );
   tableHead.replaceChildren(headerRow);
   tableBody.replaceChildren(
     ...students.map((student) => createStudentRow(data, student, practices)),
   );
+  tableFoot.replaceChildren(...(practices.length > 0 ? [createPercentageRow(data, practices)] : []));
   tableContainer.hidden = data.students.length === 0;
 
   const emptyMessages = [];
