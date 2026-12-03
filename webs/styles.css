@@ -1,0 +1,235 @@
+:root {
+  --color-page: #f1f3f5;
+  --color-surface: #ffffff;
+  --color-text: #1f2933;
+  --color-muted: #4b5563;
+  --color-border: #dde1e6;
+  --color-focus: #1d4ed8;
+  --color-on-time-background: #dcf2e0;
+  --color-on-time-text: #14532d;
+  --color-late-background: #fdefc8;
+  --color-late-text: #713f12;
+  --color-pending-background: #e8eaee;
+  --color-pending-text: #374151;
+  --space-tiny: 0.125rem;
+  --space-small: 0.5rem;
+  --space-medium: 0.75rem;
+  --space-large: 1.5rem;
+  --radius-card: 0.75rem;
+  --radius-badge: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+header,
+main,
+footer {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-small) var(--space-medium);
+}
+
+footer {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.card {
+  padding: var(--space-large);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: var(--space-small) var(--space-medium);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+tbody th,
+td {
+  white-space: nowrap;
+}
+
+th:first-child {
+  position: sticky;
+  left: 0;
+  max-width: 280px;
+  background: var(--color-surface);
+}
+
+.student-name {
+  display: block;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.practice-header {
+  max-width: 200px;
+  white-space: normal;
+}
+
+.practice-title {
+  display: -webkit-box;
+  max-width: 175px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.practice-date {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
+.cell-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+}
+
+.badge {
+  padding: var(--space-tiny) var(--space-small);
+  border-radius: var(--radius-badge);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.badge-on-time {
+  background: var(--color-on-time-background);
+  color: var(--color-on-time-text);
+}
+
+.badge-late {
+  background: var(--color-late-background);
+  color: var(--color-late-text);
+}
+
+.badge-pending {
+  background: var(--color-pending-background);
+  color: var(--color-pending-text);
+}
+
+.delivery-date {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 699px) {
+  .card {
+    padding: var(--space-medium);
+  }
+
+  table,
+  thead,
+  thead tr,
+  tbody,
+  tbody tr,
+  th,
+  td {
+    display: block;
+  }
+
+  thead th:not(.practice-header) {
+    display: none;
+  }
+
+  th:first-child {
+    position: static;
+    max-width: none;
+  }
+
+  .practice-header {
+    max-width: none;
+  }
+
+  .practice-title {
+    display: block;
+    max-width: none;
+  }
+
+  tbody tr {
+    margin-top: var(--space-medium);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  tbody th,
+  td {
+    white-space: normal;
+  }
+
+  tbody th {
+    width: 100%;
+  }
+
+  .student-name {
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+
+  td {
+    display: flex;
+    align-items: center;
+    gap: var(--space-small);
+  }
+
+  td::before {
+    content: attr(data-label);
+    flex: 0 0 50%;
+    min-width: 0;
+    color: var(--color-muted);
+    overflow-wrap: break-word;
+  }
+
+  td:last-child {
+    border-bottom: 0;
+  }
+
+  .cell-content {
+    flex: 1;
+    flex-wrap: wrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

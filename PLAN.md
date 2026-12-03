@@ -10,17 +10,16 @@ Build a polished, responsive, accessible web app for one teacher to track a clas
 .
 ├── server.js                 # Static file server and JSON API
 ├── package.json              # npm start and Node test scripts
-├── lib/
-│   └── domain.js             # Pure, testable validation and status/metric rules
 ├── data/
 │   └── lliuraments.json      # Persisted application data
 ├── webs/
 │   ├── index.html
 │   ├── styles.css
-│   └── app.js                # Accessible UI and API interactions
-└── test/
-    ├── domain.test.js
-    └── api.test.js
+│   ├── main.js               # DOM code and API calls
+│   └── lliuraments.js        # Pure app logic, an ES module shared by page and server
+└── tests/
+    ├── lliuraments.test.mjs
+    └── api.test.mjs
 ```
 
 ## Data model
@@ -45,12 +44,13 @@ IDs are positive integers; dates use `YYYY-MM-DD`. A submission dated on or befo
 
 ## JSON API
 
-- `GET /api/overview` — return the lists with per-cell status and the student and practice summaries needed by the table.
+- `GET /api/data` — return the whole data (the three lists). The page requests it with `fetch` and `cache: "no-store"`, and derives statuses and summaries with `webs/lliuraments.js`. The page never reads the JSON file directly and has no data hard-coded in its code or HTML.
 - `POST`, `PUT`, and `DELETE /api/students` — add, update, and remove students.
 - `POST`, `PUT`, and `DELETE /api/practices` — add, update, and remove practices.
 - `POST /api/deliveries` — record a submission with its date; reject duplicate or invalid submissions.
 - `DELETE /api/deliveries/:studentId/:practiceId` — remove a recorded submission after the UI’s confirmation step.
-- Return clear JSON errors and appropriate HTTP status codes for invalid input or missing records. Persist successful changes to the JSON data file.
+- Every successful write is persisted to the JSON data file and responds `200` with the whole updated data.
+- Invalid data or malformed JSON gets a `400`, and a route or ID that does not exist gets a `404`, always with the body `{ "error": "message" }` and without changing anything. Request bodies over 100 kB are not accepted.
 
 ## Test strategy
 
@@ -74,3 +74,9 @@ IDs are positive integers; dates use `YYYY-MM-DD`. A submission dated on or befo
 4. The teacher can record a submission date and see whether each cell is pending, on time, or late; undoing a recorded submission requires confirmation.
 5. The teacher can see each student’s submitted, late, and pending practice counts.
 6. The teacher can see each practice’s submission percentage and the days remaining until its due date.
+
+## Tasks
+
+- 1:[done] T01 · Read-only submissions table — tasks/T01-submissions-table.md
+- 2:[ready] T02 · Manage students — tasks/T02-manage-students.md
+- 3:[ready] T03 · Manage practices — tasks/T03-manage-practices.md
