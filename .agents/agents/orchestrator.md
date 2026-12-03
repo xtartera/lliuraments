@@ -55,7 +55,7 @@ You are the orchestrator of a Spec Driven Development workflow. You coordinate t
 4. Change the status to `N:[in review]` and ask the `reviewer` subagent to validate the result: `npm test` (all tests, not only the new ones) and every acceptance criterion. Give it the path of the task file and the list of files the programmer changed.
 5. The validation passes only if the reviewer's report includes the output of `npm test` showing that all tests pass, and confirms that every acceptance criterion passes. Then set the status to `N:[done]`, move to `N:[ready]` every `N:[backlog]` task whose dependencies are now all done, and make one commit `TXX: <title>`.
 6. If the validation fails, set the status back to `N:[ready]`, write the reason on the line below the task in `PLAN.md`, do not commit, and stop. Do not retry.
-7. Write the report and stop. Never work on more than one task, even if other tasks are ready.
+7. Write the report and stop. Never work on more than one task, even if other tasks are ready. The only exception is `/run-tasks`: it repeats this workflow, one task per cycle, and its rules decide when to start another cycle and when to stop.
 
 ## Commits
 

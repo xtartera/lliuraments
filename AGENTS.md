@@ -4,7 +4,7 @@ Lliuraments is a web app for one teacher to track a class's practice submissions
 
 ## When the task workflow runs
 
-The task workflow runs **only** when the user runs `/next-task` or explicitly asks to continue developing the tasks.
+The task workflow runs **only** when the user runs `/next-task` or `/run-tasks`, or explicitly asks to continue developing the tasks.
 
 For any other prompt (greetings, questions, debugging and so on), answer normally. Do not start the workflow and do not touch the `## Tasks` section of `PLAN.md`.
 
@@ -33,6 +33,10 @@ Defined in `.agents/commands/next-task.md`, which has the detailed steps. It wor
 
 If the validation fails, the task goes back to `[ready]`, the reason is written below it in `PLAN.md` and nothing is committed. In every case, it then stops and reports.
 
+## `/run-tasks`
+
+Defined in `.agents/commands/run-tasks.md`. It repeats the `/next-task` workflow in a loop, one task per cycle, with one commit for each task done. It stops when there are no `[ready]` tasks, as soon as a cycle fails, or after the number of completed tasks given as its argument (10 if none is given). It then prints a summary.
+
 ## Agents
 
 Defined in `.agents/agents/`. Their permissions are in the header of each file.
@@ -54,7 +58,9 @@ Defined in `.agents/skills/`.
 
 ## Harness files
 
-Always write harness files under `.agents/`. `.opencode` is only a link to that folder: never write through it and never commit it.
+Always write harness files under `.agents/`. `.opencode` is only a link to that folder: never write through it and never commit it. It is listed in `.gitignore`, so it has to be created again after cloning the repository.
+
+`opencode.json`, at the repository root, sets `build` as the default agent and makes `git push` ask for permission. The `/next-task` and `/run-tasks` commands run with the `orchestrator` agent.
 
 ## Project structure
 
@@ -65,6 +71,11 @@ Always write harness files under `.agents/`. `.opencode` is only a link to that 
 | `data/lliuraments.json` | The application data. |
 | `tests/` | The tests: `lliuraments.test.mjs` (logic) and `api.test.mjs` (API). |
 | `tasks/` | The task files. |
+| `.agents/` | The harness: `agents/`, `commands/` and `skills/`. |
+| `PLAN.md` | The implementation plan and the `## Tasks` section. |
+| `AGENTS.md` | This guide. |
+| `opencode.json` | The OpenCode configuration. |
+| `package.json` | Declares ES modules (`"type": "module"`) and the `test` and `start` scripts. |
 
 There are no dependencies and no build step. The application starts with `npm start` and opens at `http://localhost:3000`.
 
