@@ -24,6 +24,22 @@
         </table>
       </div>
     </section>
+    <section class="card" aria-labelledby="student-form-heading">
+      <h2 id="student-form-heading">Afegeix un alumne</h2>
+      <form id="student-form">
+        <div class="field">
+          <label for="student-name">Nom</label>
+          <input id="student-name" name="name" type="text" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="student-group">Grup</label>
+          <input id="student-group" name="group" type="text" autocomplete="off">
+        </div>
+        <button type="submit" class="primary-button">Afegeix l'alumne</button>
+        <button type="button" class="secondary-button" data-cancel hidden>Cancel·la</button>
+        <p class="form-message" role="alert"></p>
+      </form>
+    </section>
   </main>
   <footer>
     <p>Seguiment de lliuraments de pràctiques</p>

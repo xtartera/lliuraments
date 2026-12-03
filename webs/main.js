@@ -2,9 +2,12 @@ import {
   formatDate,
   getDeliveryStatus,
   getStatusLabel,
+  isValidStudent,
   sortPracticesByDueDate,
   sortStudentsByName,
 } from './lliuraments.js';
+
+const SAVE_ERROR = "No s'han pogut desar els canvis.";
 
 const messages = document.querySelector('#messages');
 const tableContainer = document.querySelector('#table-container');
@@ -20,6 +23,114 @@ function createElement(tag, className, text) {
 
 function showMessages(texts) {
   messages.replaceChildren(...texts.map((text) => createElement('p', 'message', text)));
+}
+
+function createButton(text, className, onClick) {
+  const button = createElement('button', className, text);
+  button.type = 'button';
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+async function saveChange(method, path, body) {
+  try {
+    const response = await fetch(path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
+    render(await response.json());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// A form at the end of the page that adds an item or, after "Edita", changes an existing one.
+function createEditor({ form, path, texts, isValid }) {
+  const section = form.closest('section');
+  const heading = section.querySelector('h2');
+  const submitButton = form.querySelector('[type="submit"]');
+  const cancelButton = form.querySelector('[data-cancel]');
+  const message = form.querySelector('.form-message');
+  let editedId = null;
+
+  function reset() {
+    editedId = null;
+    form.reset();
+    heading.textContent = texts.addHeading;
+    submitButton.textContent = texts.addButton;
+    cancelButton.hidden = true;
+    message.textContent = '';
+  }
+
+  function edit(id, values) {
+    reset();
+    editedId = id;
+    for (const [name, value] of Object.entries(values)) {
+      form.elements.namedItem(name).value = value;
+    }
+    heading.textContent = texts.editHeading;
+    submitButton.textContent = 'Desa els canvis';
+    cancelButton.hidden = false;
+    form.querySelector('input').focus();
+  }
+
+  async function remove(id, question) {
+    if (!window.confirm(question)) {
+      return;
+    }
+    if (await saveChange('DELETE', path, { id })) {
+      reset();
+    } else {
+      showMessages([SAVE_ERROR]);
+    }
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(form));
+    if (!isValid(fields)) {
+      message.textContent = texts.invalid;
+      return;
+    }
+    message.textContent = '';
+    const saved = editedId === null
+      ? await saveChange('POST', path, fields)
+      : await saveChange('PUT', path, { id: editedId, ...fields });
+    if (saved) {
+      reset();
+    } else {
+      message.textContent = SAVE_ERROR;
+    }
+  });
+  cancelButton.addEventListener('click', reset);
+
+  return { edit, remove };
+}
+
+const studentEditor = createEditor({
+  form: document.querySelector('#student-form'),
+  path: '/api/students',
+  texts: {
+    addHeading: 'Afegeix un alumne',
+    editHeading: "Edita l'alumne",
+    addButton: "Afegeix l'alumne",
+    invalid: 'Cal omplir el nom i el grup.',
+  },
+  isValid: isValidStudent,
+});
+
+function createActions(onEdit, onDelete) {
+  const actions = createElement('span', 'actions', '');
+  actions.append(
+    createButton('Edita', 'action-button', onEdit),
+    createButton('Esborra', 'action-button delete-button', onDelete),
+  );
+  return actions;
 }
 
 function createColumnHeader(text) {
@@ -60,7 +171,15 @@ function createStudentRow(data, student, practices) {
   const row = document.createElement('tr');
   const name = document.createElement('th');
   name.scope = 'row';
-  name.append(createElement('span', 'student-name', student.name));
+  const content = createElement('span', 'student-cell', '');
+  content.append(
+    createElement('span', 'student-name', student.name),
+    createActions(
+      () => studentEditor.edit(student.id, { name: student.name, group: student.group }),
+      () => studentEditor.remove(student.id, `Vols esborrar l'alumne ${student.name} i els seus lliuraments?`),
+    ),
+  );
+  name.append(content);
   row.append(
     name,
     createDataCell('Grup', student.group),

@@ -5,6 +5,8 @@
   --color-muted: #4b5563;
   --color-border: #dde1e6;
   --color-focus: #1d4ed8;
+  --color-primary: #1d4ed8;
+  --color-danger: #b91c1c;
   --color-on-time-background: #dcf2e0;
   --color-on-time-text: #14532d;
   --color-late-background: #fdefc8;
@@ -16,6 +18,7 @@
   --space-medium: 0.75rem;
   --space-large: 1.5rem;
   --radius-card: 0.75rem;
+  --radius-control: 0.375rem;
   --radius-badge: 999px;
 }
 
@@ -53,6 +56,10 @@ footer {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+}
+
+.card + .card {
+  margin-top: var(--space-medium);
 }
 
 .card h2 {
@@ -93,11 +100,92 @@ th:first-child {
   background: var(--color-surface);
 }
 
-.student-name {
-  display: block;
+.student-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
   max-width: 250px;
+}
+
+.student-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.actions {
+  display: inline-flex;
+  gap: var(--space-small);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.action-button {
+  padding: var(--space-tiny);
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.delete-button {
+  color: var(--color-danger);
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-medium);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tiny);
+  width: 16rem;
+  max-width: 100%;
+}
+
+input {
+  width: 100%;
+  padding: var(--space-small);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+}
+
+.primary-button,
+.secondary-button {
+  padding: var(--space-small) var(--space-medium);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.primary-button {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.secondary-button {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.form-message {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.form-message:empty {
+  position: absolute;
 }
 
 .practice-header {
@@ -203,8 +291,12 @@ th:first-child {
     width: 100%;
   }
 
-  .student-name {
+  .student-cell {
+    flex-wrap: wrap;
     max-width: none;
+  }
+
+  .student-name {
     overflow-wrap: anywhere;
   }
 

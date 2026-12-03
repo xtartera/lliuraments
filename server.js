@@ -1,9 +1,12 @@
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
+import { addStudent, isValidId, isValidStudent, removeStudent, updateStudent } from './webs/lliuraments.js';
 
 const WEB_ROOT = `${import.meta.dirname}/webs`;
 const DATA_FILE = `${import.meta.dirname}/data/lliuraments.json`;
 const DEFAULT_PORT = 3000;
+const MAX_BODY_BYTES = 100_000;
 
 const CONTENT_TYPES = {
   html: 'text/html; charset=utf-8',
@@ -23,6 +26,78 @@ function sendJson(response, statusCode, value) {
 
 function sendError(response, statusCode, message) {
   sendJson(response, statusCode, { error: message });
+}
+
+class RequestError extends Error {
+  constructor(statusCode, message) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
+
+function requireValid(isValid) {
+  if (!isValid) {
+    throw new RequestError(400, 'Invalid data');
+  }
+}
+
+function requireFound(data) {
+  if (data === null) {
+    throw new RequestError(404, 'Not found');
+  }
+  return data;
+}
+
+// Each write route receives the current data and the request body, and returns the new data.
+const WRITE_ROUTES = {
+  'POST /api/students': (data, body) => {
+    requireValid(isValidStudent(body));
+    return addStudent(data, body);
+  },
+  'PUT /api/students': (data, body) => {
+    requireValid(isValidId(body.id) && isValidStudent(body));
+    return requireFound(updateStudent(data, body));
+  },
+  'DELETE /api/students': (data, body) => {
+    requireValid(isValidId(body.id));
+    return requireFound(removeStudent(data, body.id));
+  },
+};
+
+// An oversized body is read to the end, so that the client can receive the error response.
+async function readBody(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size <= MAX_BODY_BYTES) {
+      chunks.push(chunk);
+    }
+  }
+  if (size > MAX_BODY_BYTES) {
+    throw new RequestError(400, 'Request body too large');
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+function parseObject(text) {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new RequestError(400, 'Malformed JSON');
+  }
+  requireValid(typeof value === 'object' && value !== null && !Array.isArray(value));
+  return value;
+}
+
+// Reading and saving are synchronous, so two requests cannot overwrite each other's changes.
+function changeData(dataFile, change) {
+  const data = change(JSON.parse(readFileSync(dataFile, 'utf8')));
+  const temporaryFile = `${dataFile}.tmp`;
+  writeFileSync(temporaryFile, `${JSON.stringify(data, null, 2)}\n`);
+  renameSync(temporaryFile, dataFile);
+  return data;
 }
 
 function decodePath(url) {
@@ -53,8 +128,12 @@ async function serveFile(response, path) {
 
 async function handleRequest(request, response, dataFile) {
   const path = decodePath(request.url);
+  const route = `${request.method} ${path}`;
   if (path === null) {
     sendError(response, 400, 'Invalid request path');
+  } else if (Object.hasOwn(WRITE_ROUTES, route)) {
+    const body = parseObject(await readBody(request));
+    sendJson(response, 200, changeData(dataFile, (data) => WRITE_ROUTES[route](data, body)));
   } else if (request.method !== 'GET') {
     sendError(response, 404, 'Not found');
   } else if (path === '/api/data') {
@@ -68,8 +147,12 @@ async function handleRequest(request, response, dataFile) {
 
 export function createServer(dataFile) {
   return http.createServer((request, response) => {
-    handleRequest(request, response, dataFile).catch(() => {
-      sendError(response, 500, 'The data could not be read');
+    handleRequest(request, response, dataFile).catch((error) => {
+      if (error instanceof RequestError) {
+        sendError(response, error.statusCode, error.message);
+      } else {
+        sendError(response, 500, 'The request could not be completed');
+      }
     });
   });
 }
