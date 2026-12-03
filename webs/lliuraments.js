@@ -21,6 +21,14 @@ export function getStatusLabel(status) {
   return STATUS_LABELS[status];
 }
 
+export function sortStudentsByName(students) {
+  return students.toSorted((first, second) => first.name.localeCompare(second.name, 'ca'));
+}
+
+export function sortPracticesByDueDate(practices) {
+  return practices.toSorted((first, second) => first.dueDate.localeCompare(second.dueDate));
+}
+
 export function formatDate(isoDate) {
   const [year, month, day] = isoDate.split('-');
   return `${day}/${month}/${year}`;

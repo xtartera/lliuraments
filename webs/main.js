@@ -1,4 +1,10 @@
-import { formatDate, getDeliveryStatus, getStatusLabel } from './lliuraments.js';
+import {
+  formatDate,
+  getDeliveryStatus,
+  getStatusLabel,
+  sortPracticesByDueDate,
+  sortStudentsByName,
+} from './lliuraments.js';
 
 const messages = document.querySelector('#messages');
 const tableContainer = document.querySelector('#table-container');
@@ -50,7 +56,7 @@ function createStatusCell(data, student, practice) {
   return createDataCell(practice.title, ...content);
 }
 
-function createStudentRow(data, student) {
+function createStudentRow(data, student, practices) {
   const row = document.createElement('tr');
   const name = document.createElement('th');
   name.scope = 'row';
@@ -58,20 +64,23 @@ function createStudentRow(data, student) {
   row.append(
     name,
     createDataCell('Grup', student.group),
-    ...data.practices.map((practice) => createStatusCell(data, student, practice)),
+    ...practices.map((practice) => createStatusCell(data, student, practice)),
   );
   return row;
 }
 
 function render(data) {
+  const practices = sortPracticesByDueDate(data.practices);
   const headerRow = document.createElement('tr');
   headerRow.append(
     createColumnHeader('Alumne'),
     createColumnHeader('Grup'),
-    ...data.practices.map(createPracticeHeader),
+    ...practices.map(createPracticeHeader),
   );
   tableHead.replaceChildren(headerRow);
-  tableBody.replaceChildren(...data.students.map((student) => createStudentRow(data, student)));
+  tableBody.replaceChildren(
+    ...sortStudentsByName(data.students).map((student) => createStudentRow(data, student, practices)),
+  );
   tableContainer.hidden = data.students.length === 0;
 
   const emptyMessages = [];

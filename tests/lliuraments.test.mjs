@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { formatDate, getDeliveryStatus, getStatusLabel } from '../webs/lliuraments.js';
+import {
+  formatDate,
+  getDeliveryStatus,
+  getStatusLabel,
+  sortPracticesByDueDate,
+  sortStudentsByName,
+} from '../webs/lliuraments.js';
 
 function dataWithDelivery(date) {
   return {
@@ -35,4 +41,18 @@ test('getStatusLabel returns the Catalan label of each status', () => {
 
 test('formatDate keeps the leading zeros of day and month', () => {
   assert.equal(formatDate('2026-03-05'), '05/03/2026');
+});
+
+test('sortStudentsByName orders names with accents without changing the input', () => {
+  const students = [{ name: 'Marc' }, { name: 'Èric' }, { name: 'Aina' }, { name: 'Fina' }];
+  const sorted = sortStudentsByName(students);
+  assert.deepEqual(sorted.map((student) => student.name), ['Aina', 'Èric', 'Fina', 'Marc']);
+  assert.equal(students[0].name, 'Marc');
+});
+
+test('sortPracticesByDueDate orders by due date without changing the input', () => {
+  const practices = [{ dueDate: '2026-12-18' }, { dueDate: '2026-11-28' }, { dueDate: '2026-12-10' }];
+  const sorted = sortPracticesByDueDate(practices);
+  assert.deepEqual(sorted.map((practice) => practice.dueDate), ['2026-11-28', '2026-12-10', '2026-12-18']);
+  assert.equal(practices[0].dueDate, '2026-12-18');
 });
