@@ -13,6 +13,15 @@
       "task-contract": {
         "type": "local",
         "command": ["node", ".agents/mcp/task-contract/server.js"]
+      },
+      "google-sheets": {
+        "type": "local",
+        "command": ["uvx", "--with", "mcp<2", "mcp-google-sheets@latest"],
+        "environment": {
+          "SERVICE_ACCOUNT_PATH": "C:/Users/xtartera/Lliuraments/.secrets/google-service-account.json",
+          "DRIVE_FOLDER_ID": "1KzE6zaQPZyv9kzMbF9Hukb5ZWcPaf1DT",
+          "ENABLED_TOOLS": "get_sheet_data,update_cells,list_spreadsheets,list_sheets"
+        }
       }
     }
   }

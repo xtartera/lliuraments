@@ -60,7 +60,7 @@ Defined in `.agents/skills/`.
 
 Always write harness files under `.agents/`. `.opencode` is only a link to that folder: never write through it and never commit it. It is listed in `.gitignore`, so it has to be created again after cloning the repository.
 
-`opencode.json`, at the repository root, sets `build` as the default agent, makes `git push` ask for permission and registers the `task-contract` MCP server. The `/next-task` and `/run-tasks` commands run with the `orchestrator` agent.
+`opencode.json`, at the repository root, sets `build` as the default agent, makes `git push` ask for permission and registers the `task-contract` and `google-sheets` MCP servers. The `/next-task` and `/run-tasks` commands run with the `orchestrator` agent.
 
 ## Project structure
 
@@ -134,3 +134,8 @@ The root `npm test` has no tests for `cli/`.
 - `github`: used for the issues of the repository. It is not configured in OpenCode on the teacher's computer, so issue #1 was created and closed on the GitHub website.
 - `playwright`: used to check the website in a real browser and to take the screenshot in `docs/captures/`. It is not configured in OpenCode on the teacher's computer.
 - `task-contract`: the local server of this project, registered in `opencode.json`. See "MCP server" above.
+- Google Sheets MCP: edits spreadsheets in the shared Drive folder with the service account at .secrets/google-service-account.json. Do not create spreadsheets; the user creates them.
+
+The project uses the spreadsheet `Lliuraments` (ID `14RRaDet19FodRGLrrjZLSWQM_KI12AY8XTdBEkOamOs`, tab `Hoja 1`) with one row per student: `Alumne`, `Lliurades` (on time only), `Tard` and `Pendents`. It is a copy written on request: it does not update when `data/lliuraments.json` changes.
+
+The server is registered in `opencode.json` as `google-sheets` and runs with `uvx`, so it needs `uv`. `mcp<2` is pinned there because `mcp-google-sheets` does not start with `mcp` 2.x. The path of the key is absolute: update it if the repository is moved or cloned again. `.secrets/` is ignored by git: never commit it.
