@@ -125,3 +125,9 @@ The root `npm test` has no tests for `cli/`.
 - The whole harness (agents, commands, skills and this `AGENTS.md`), the code, comments, file and function names, JSON keys, `PLAN.md`, the tasks and the commit messages are **always written in English**, even when the user writes in Catalan.
 - Only the text that the user sees on the website and the `README.md` files at the root and in `cli/` are in Catalan. The `README.md` of the MCP server is in English. The logs of the command-line tool are in English, and the model answers in the language of the question.
 - Replies to the user are in the user's language.
+
+# MCPs
+
+- `github`: used for the issues of the repository. It is not configured in OpenCode on the teacher's computer, so issue #1 was created and closed on the GitHub website.
+- `playwright`: used to check the website in a real browser and to take the screenshot in `docs/captures/`. It is not configured in OpenCode on the teacher's computer.
+- `task-contract`: the local server of this project, registered in `opencode.json`. See "MCP server" above.
