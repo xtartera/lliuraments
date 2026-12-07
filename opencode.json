@@ -22,6 +22,15 @@
           "DRIVE_FOLDER_ID": "1KzE6zaQPZyv9kzMbF9Hukb5ZWcPaf1DT",
           "ENABLED_TOOLS": "get_sheet_data,update_cells,list_spreadsheets,list_sheets"
         }
+      },
+      "local-rag": {
+        "type": "local",
+        "command": ["npx", "-y", "mcp-local-rag"],
+        "environment": {
+          "BASE_DIR": "C:/Users/xtartera/Lliuraments/documents",
+          "DB_PATH": "C:/Users/xtartera/Lliuraments/.rag/lancedb",
+          "CACHE_DIR": "C:/Users/xtartera/Lliuraments/.rag/models"
+        }
       }
     }
   }

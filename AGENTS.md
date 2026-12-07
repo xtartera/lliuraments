@@ -60,7 +60,7 @@ Defined in `.agents/skills/`.
 
 Always write harness files under `.agents/`. `.opencode` is only a link to that folder: never write through it and never commit it. It is listed in `.gitignore`, so it has to be created again after cloning the repository.
 
-`opencode.json`, at the repository root, sets `build` as the default agent, makes `git push` ask for permission and registers the `task-contract` and `google-sheets` MCP servers. The `/next-task` and `/run-tasks` commands run with the `orchestrator` agent.
+`opencode.json`, at the repository root, sets `build` as the default agent, makes `git push` ask for permission and registers the `task-contract`, `google-sheets` and `local-rag` MCP servers. The `/next-task` and `/run-tasks` commands run with the `orchestrator` agent.
 
 ## Project structure
 
@@ -79,6 +79,9 @@ Always write harness files under `.agents/`. `.opencode` is only a link to that 
 | `README.md` | The introduction to the project, in Catalan. |
 | `cli/` | The command-line tool, a program apart from the web application. |
 | `docs/captures/` | Screenshots of the application. |
+| `docs/normativa.md` | The school rules on student lateness, quoted from the indexed documents, in Catalan. |
+| `documents/` | The originals indexed by `local-rag`. Ignored by git, because the repository is public. |
+| `.rag/` | The `local-rag` index and embedding model. Ignored by git. |
 
 The web application has no dependencies and no build step. It starts with `npm start` and opens at `http://localhost:3000`.
 
@@ -126,7 +129,7 @@ The root `npm test` has no tests for `cli/`.
 ## Language
 
 - The whole harness (agents, commands, skills and this `AGENTS.md`), the code, comments, file and function names, JSON keys, `PLAN.md`, the tasks and the commit messages are **always written in English**, even when the user writes in Catalan.
-- Only the text that the user sees on the website, `docs/cli-exemple.md` and the `README.md` files at the root and in `cli/` are in Catalan. The `README.md` of the MCP server is in English. The logs of the command-line tool are in English, and the model answers in the language of the question.
+- Only the text that the user sees on the website, `docs/cli-exemple.md`, `docs/normativa.md` and the `README.md` files at the root and in `cli/` are in Catalan. The `README.md` of the MCP server is in English. The logs of the command-line tool are in English, and the model answers in the language of the question.
 - Replies to the user are in the user's language.
 
 # MCPs
@@ -135,7 +138,19 @@ The root `npm test` has no tests for `cli/`.
 - `playwright`: used to check the website in a real browser and to take the screenshot in `docs/captures/`. It is not configured in OpenCode on the teacher's computer.
 - `task-contract`: the local server of this project, registered in `opencode.json`. See "MCP server" above.
 - Google Sheets MCP: edits spreadsheets in the shared Drive folder with the service account at .secrets/google-service-account.json. Do not create spreadsheets; the user creates them.
+- local-rag MCP: contains the authoritative project documentation. See the Local RAG section.
 
 The project uses the spreadsheet `Lliuraments` (ID `14RRaDet19FodRGLrrjZLSWQM_KI12AY8XTdBEkOamOs`, tab `Hoja 1`) with one row per student: `Alumne`, `Lliurades` (on time only), `Tard` and `Pendents`. It is a copy written on request: it does not update when `data/lliuraments.json` changes.
 
 The server is registered in `opencode.json` as `google-sheets` and runs with `uvx`, so it needs `uv`. `mcp<2` is pinned there because `mcp-google-sheets` does not start with `mcp` 2.x. The path of the key is absolute: update it if the repository is moved or cloned again. `.secrets/` is ignored by git: never commit it.
+
+# Local RAG
+
+The `local-rag` MCP contains the authoritative project documentation.
+For any question about the contents, rules, procedures, policies, agreements or information in the documents, always query `local-rag` before answering.
+Use `query_documents` proactively, without requiring the user to mention the RAG.
+If the first search is insufficient, search again with related terms and use `read_chunk_neighbors` when more surrounding context is needed.
+Do not answer document-specific questions from general model knowledge when the answer can be obtained from the local RAG.
+If the answer is not in the documents, say so instead of guessing.
+
+The server runs with `npx -y mcp-local-rag` and requires Node.js 24.22 or later. Its paths in `opencode.json` are absolute: update them if the repository is moved or cloned again. Keep the originals in `documents/`. After changing them, synchronise the index: files that are no longer there are removed from it.
