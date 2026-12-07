@@ -8,7 +8,7 @@ The teacher can filter the submissions table by student name.
 
 ## Context
 
-- This feature is not in the build order of `PLAN.md`. It comes from the request "Filtrar la taula d'alumnes pel nom". No GitHub issue is associated with it.
+- This feature is not in the build order of `PLAN.md`. It comes from the request "Filtrar la taula d'alumnes pel nom". It is tracked in GitHub issue #1, which was created after the implementation.
 - The table is drawn by `webs/main.js` from the response of `GET /api/data`.
 - The design rules are in the `project-design` skill.
 
