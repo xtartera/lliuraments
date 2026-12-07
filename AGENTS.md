@@ -95,6 +95,8 @@ The web application has no dependencies and no build step. It starts with `npm s
 
 `cli/` answers questions about students and their deliveries with a language model and function calling. It requires Node.js 20 or later, uses ES modules, has no dependencies and no web server, and has its own `package.json`.
 
+Changes to `cli/` do not go through the `/next-task` or `/run-tasks` workflow: make them directly.
+
 | Path | Content |
 |---|---|
 | `cli/src/app.js` | Loads the settings, takes the question from the command line and runs the function calling loop, with at most 5 model calls. |
@@ -103,6 +105,7 @@ The web application has no dependencies and no build step. It starts with `npm s
 | `cli/settings.env` | The settings, including the API key. Ignored by git: never commit it. |
 | `cli/settings.env.example` | The same variables, with an empty API key. |
 | `cli/README.md` | How to configure and run the tool, in Catalan. |
+| `docs/cli-exemple.md` | An example question and the answer of the course model, in Catalan. |
 
 It runs from `cli/` with `npm start -- "question"`. Unlike the web application, it ends by itself. Each run calls the external service set in `OPENAI_BASE_URL`, which receives the question and the results of the functions, including student data.
 
@@ -123,5 +126,5 @@ The root `npm test` has no tests for `cli/`.
 ## Language
 
 - The whole harness (agents, commands, skills and this `AGENTS.md`), the code, comments, file and function names, JSON keys, `PLAN.md`, the tasks and the commit messages are **always written in English**, even when the user writes in Catalan.
-- Only the text that the user sees on the website and the `README.md` files at the root and in `cli/` are in Catalan. The `README.md` of the MCP server is in English. The logs of the command-line tool are in English, and the model answers in the language of the question.
+- Only the text that the user sees on the website, `docs/cli-exemple.md` and the `README.md` files at the root and in `cli/` are in Catalan. The `README.md` of the MCP server is in English. The logs of the command-line tool are in English, and the model answers in the language of the question.
 - Replies to the user are in the user's language.
