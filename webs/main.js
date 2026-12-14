@@ -4,6 +4,7 @@ import {
   getDaysLabel,
   getDaysRemaining,
   getDeliveryStatus,
+  getLateTotal,
   getStatusLabel,
   getStudentSummary,
   getSubmissionPercentage,
@@ -30,6 +31,7 @@ const tableHead = tableContainer.querySelector('thead');
 const tableBody = tableContainer.querySelector('tbody');
 const tableFoot = tableContainer.querySelector('tfoot');
 const nameFilter = document.querySelector('#name-filter');
+const lateTotal = document.querySelector('#late-total');
 const deliveryForm = document.querySelector('#delivery-form');
 const deliveryMessage = deliveryForm.querySelector('.form-message');
 const studentList = deliveryForm.querySelector('#delivery-student');
@@ -46,6 +48,10 @@ function createElement(tag, className, text) {
 
 function showMessages(texts) {
   messages.replaceChildren(...texts.map((text) => createElement('p', 'message', text)));
+}
+
+function renderLateTotal(data) {
+  lateTotal.textContent = data ? `Lliuraments tard: ${getLateTotal(data)}` : '';
 }
 
 function createButton(text, className, onClick) {
@@ -307,6 +313,7 @@ function createPercentageRow(data, practices) {
 
 function render(data) {
   currentData = data;
+  renderLateTotal(data);
   const practices = sortPracticesByDueDate(data.practices);
   const students = sortStudentsByName(data.students);
   const today = toIsoDate(new Date());
@@ -353,6 +360,7 @@ async function loadData() {
     }
     render(await response.json());
   } catch {
+    renderLateTotal(null);
     tableContainer.hidden = true;
     showMessages(["No s'han pogut carregar les dades."]);
   }

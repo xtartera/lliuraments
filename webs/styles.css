@@ -45,6 +45,29 @@ footer {
   padding: var(--space-small) var(--space-medium);
 }
 
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-medium);
+  flex-wrap: wrap;
+}
+
+.title-row h1 {
+  margin: 0;
+}
+
+.late-total {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.late-total:empty {
+  display: none;
+}
+
 footer {
   color: var(--color-muted);
   font-size: 0.875rem;

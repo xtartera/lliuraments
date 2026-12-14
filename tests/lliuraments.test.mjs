@@ -9,6 +9,7 @@ import {
   getDaysLabel,
   getDaysRemaining,
   getDeliveryStatus,
+  getLateTotal,
   getStatusLabel,
   getStudentSummary,
   getSubmissionPercentage,
@@ -280,5 +281,78 @@ describe('filterStudentsByName', () => {
   test('returns nothing without a match and does not modify the input', () => {
     assert.deepEqual(names('xyz'), []);
     assert.deepEqual(students, original);
+  });
+});
+
+describe('getLateTotal', () => {
+  const practices = [
+    { id: 1, title: 'First', dueDate: '2026-01-10' },
+    { id: 2, title: 'Second', dueDate: '2026-02-10' },
+  ];
+  const students = [
+    { id: 1, name: 'Aina', group: 'A' },
+    { id: 2, name: 'Marc', group: 'A' },
+  ];
+
+  test('returns 0 with no deliveries', () => {
+    const data = { practices, students, deliveries: [] };
+    assert.equal(getLateTotal(data), 0);
+  });
+
+  test('returns 0 with only on-time deliveries', () => {
+    const data = {
+      practices,
+      students,
+      deliveries: [
+        { studentId: 1, practiceId: 1, date: '2026-01-09' },
+        { studentId: 2, practiceId: 2, date: '2026-02-10' },
+      ],
+    };
+    assert.equal(getLateTotal(data), 0);
+  });
+
+  test('counts one late delivery', () => {
+    const data = {
+      practices,
+      students,
+      deliveries: [{ studentId: 1, practiceId: 1, date: '2026-01-11' }],
+    };
+    assert.equal(getLateTotal(data), 1);
+  });
+
+  test('counts a delivery on the due date as on time', () => {
+    const data = {
+      practices,
+      students,
+      deliveries: [{ studentId: 1, practiceId: 1, date: '2026-01-10' }],
+    };
+    assert.equal(getLateTotal(data), 0);
+  });
+
+  test('counts several late deliveries from different students', () => {
+    const data = {
+      practices,
+      students,
+      deliveries: [
+        { studentId: 1, practiceId: 1, date: '2026-01-11' },
+        { studentId: 2, practiceId: 1, date: '2026-01-12' },
+        { studentId: 1, practiceId: 2, date: '2026-02-09' },
+      ],
+    };
+    assert.equal(getLateTotal(data), 2);
+  });
+
+  test('does not modify its input', () => {
+    const data = {
+      practices,
+      students,
+      deliveries: [
+        { studentId: 1, practiceId: 1, date: '2026-01-11' },
+        { studentId: 2, practiceId: 2, date: '2026-02-10' },
+      ],
+    };
+    const original = structuredClone(data);
+    assert.equal(getLateTotal(data), 1);
+    assert.deepEqual(data, original);
   });
 });

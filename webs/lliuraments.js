@@ -22,6 +22,12 @@ export function getStudentSummary(data, studentId) {
   return { submitted: statuses.length - pending, late, pending };
 }
 
+export function getLateTotal(data) {
+  return data.deliveries.filter(
+    (delivery) => getDeliveryStatus(data, delivery.studentId, delivery.practiceId).status === 'late',
+  ).length;
+}
+
 export function getSubmissionPercentage(data, practiceId) {
   if (data.students.length === 0) {
     return 0;
