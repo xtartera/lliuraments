@@ -27,7 +27,7 @@ Notes:
 - El revisor va validar els quatre criteris d'acceptació amb tots dos models. Amb `big-pickle` va fer observacions menors, no bloquejants, sobre accessibilitat de la capçalera.
 - `big-pickle` va escriure un 50 % més de codi per a la mateixa tasca.
 - Cada model s'ha provat una sola vegada. Les diferències de temps i de tokens són massa petites per ser concloents.
-- Les dues branques de prova són només locals i no s'han pujat a GitHub.
+- Les dues branques de prova són a GitHub: [`t8-active-model`](https://github.com/xtartera/lliuraments/tree/t8-active-model) i [`t8-big-pickle`](https://github.com/xtartera/lliuraments/tree/t8-big-pickle). A `main` la T08 continua `[ready]`, perquè la implementació només és a les branques.
 - No s'ha provat cap model local: Ollama no és instal·lat, i l'ordinador té 15 GB de RAM i només una gràfica integrada.
 
 ## Memòria dels pesos i KV cache
