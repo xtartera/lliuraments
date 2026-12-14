@@ -79,6 +79,7 @@ Always write harness files under `.agents/`. `.opencode` is only a link to that 
 | `README.md` | The introduction to the project, in Catalan. |
 | `cli/` | The command-line tool, a program apart from the web application. |
 | `docs/captures/` | Screenshots of the application. |
+| `docs/models.md` | The comparison of two models on the same task (T8), in Catalan. |
 | `docs/normativa.md` | The school rules on student lateness, quoted from the indexed documents, in Catalan. |
 | `documents/` | The originals indexed by `local-rag`. Ignored by git, because the repository is public. |
 | `.rag/` | The `local-rag` index and embedding model. Ignored by git. |
@@ -129,7 +130,7 @@ The root `npm test` has no tests for `cli/`.
 ## Language
 
 - The whole harness (agents, commands, skills and this `AGENTS.md`), the code, comments, file and function names, JSON keys, `PLAN.md`, the tasks and the commit messages are **always written in English**, even when the user writes in Catalan.
-- Only the text that the user sees on the website, `docs/cli-exemple.md`, `docs/normativa.md` and the `README.md` files at the root and in `cli/` are in Catalan. The `README.md` of the MCP server is in English. The logs of the command-line tool are in English, and the model answers in the language of the question.
+- Only the text that the user sees on the website, `docs/cli-exemple.md`, `docs/models.md`, `docs/normativa.md` and the `README.md` files at the root and in `cli/` are in Catalan. The `README.md` of the MCP server is in English. The logs of the command-line tool are in English, and the model answers in the language of the question.
 - Replies to the user are in the user's language.
 
 # MCPs
