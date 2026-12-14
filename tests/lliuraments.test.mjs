@@ -9,6 +9,7 @@ import {
   getDaysLabel,
   getDaysRemaining,
   getDeliveryStatus,
+  getLateTotal,
   getStatusLabel,
   getStudentSummary,
   getSubmissionPercentage,
@@ -220,6 +221,47 @@ describe('getStudentSummary', () => {
 
   test('is all zeros without practices', () => {
     assert.deepEqual(getStudentSummary({ ...data, practices: [] }, 1), { submitted: 0, late: 0, pending: 0 });
+  });
+});
+
+describe('getLateTotal', () => {
+  test('is 0 without deliveries', () => {
+    assert.equal(getLateTotal(dataWithDelivery(null)), 0);
+  });
+
+  test('is 0 with only on-time deliveries', () => {
+    assert.equal(getLateTotal(dataWithDelivery('2026-12-09')), 0);
+  });
+
+  test('counts one late delivery', () => {
+    assert.equal(getLateTotal(dataWithDelivery('2026-12-11')), 1);
+  });
+
+  test('does not count a delivery on the due date', () => {
+    assert.equal(getLateTotal(dataWithDelivery('2026-12-10')), 0);
+  });
+
+  test('counts late deliveries from different students', () => {
+    const data = {
+      practices: [
+        { id: 1, title: 'First', dueDate: '2026-12-10' },
+        { id: 2, title: 'Second', dueDate: '2026-12-10' },
+      ],
+      students: [{ id: 1, name: 'First', group: 'A' }, { id: 2, name: 'Second', group: 'A' }],
+      deliveries: [
+        { studentId: 1, practiceId: 1, date: '2026-12-11' },
+        { studentId: 2, practiceId: 2, date: '2026-12-15' },
+        { studentId: 2, practiceId: 1, date: '2026-12-09' },
+      ],
+    };
+    assert.equal(getLateTotal(data), 2);
+  });
+
+  test('does not modify the input', () => {
+    const data = dataWithDelivery('2026-12-11');
+    const original = structuredClone(data);
+    getLateTotal(data);
+    assert.deepEqual(data, original);
   });
 });
 

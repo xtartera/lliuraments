@@ -4,6 +4,7 @@ import {
   getDaysLabel,
   getDaysRemaining,
   getDeliveryStatus,
+  getLateTotal,
   getStatusLabel,
   getStudentSummary,
   getSubmissionPercentage,
@@ -25,6 +26,7 @@ const SUMMARY_COLUMNS = [
 ];
 
 const messages = document.querySelector('#messages');
+const lateTotal = document.querySelector('#late-total');
 const tableContainer = document.querySelector('#table-container');
 const tableHead = tableContainer.querySelector('thead');
 const tableBody = tableContainer.querySelector('tbody');
@@ -307,6 +309,8 @@ function createPercentageRow(data, practices) {
 
 function render(data) {
   currentData = data;
+  lateTotal.textContent = `Lliuraments tard: ${getLateTotal(data)}`;
+  lateTotal.hidden = false;
   const practices = sortPracticesByDueDate(data.practices);
   const students = sortStudentsByName(data.students);
   const today = toIsoDate(new Date());
@@ -354,6 +358,7 @@ async function loadData() {
     render(await response.json());
   } catch {
     tableContainer.hidden = true;
+    lateTotal.hidden = true;
     showMessages(["No s'han pogut carregar les dades."]);
   }
 }

@@ -45,6 +45,27 @@ footer {
   padding: var(--space-small) var(--space-medium);
 }
 
+header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-medium);
+  flex-wrap: wrap;
+}
+
+header h1 {
+  margin: 0;
+}
+
+.late-total {
+  margin: 0;
+  padding: var(--space-tiny) var(--space-small);
+  background: var(--color-late-background);
+  color: var(--color-late-text);
+  border-radius: var(--radius-badge);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 footer {
   color: var(--color-muted);
   font-size: 0.875rem;
